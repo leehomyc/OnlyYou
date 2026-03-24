@@ -1,0 +1,65 @@
+# ===== Xcode =====
+*.xcuserdata/
+xcuserdata/
+*.xccheckout
+*.moved-to-trash/
+*.xcscmblueprint
+
+# Xcode build output
+build/
+DerivedData/
+.derivedData/
+.derivedData-sim/
+
+# Playgrounds
+timeline.xctimeline
+playground.xcworkspace
+
+# Xcode Previews
+PreviewReplacement*/
+
+# ===== Swift Package Manager =====
+.build/
+.swiftpm/
+Packages/
+Package.resolved
+
+# ===== CocoaPods (if ever added) =====
+Pods/
+*.xcworkspace
+!HealthAI.xcodeproj/project.xcworkspace
+
+# ===== macOS =====
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+
+# ===== Environment / Secrets =====
+.env
+.env.*
+*.pem
+*.key
+Secrets.swift
+APIKeys.swift
+secrets.xcconfig
+
+# ===== Fastlane (if ever added) =====
+fastlane/report.xml
+fastlane/Preview.html
+fastlane/screenshots/**/*.png
+fastlane/test_output
+
+# ===== Crash logs =====
+*.crash
+
+# ===== Editor =====
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
