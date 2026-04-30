@@ -21,7 +21,6 @@
 		A1B2C3D41E1F2A3B4C5D0065 /* PhotoAnalysisView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0075 /* PhotoAnalysisView.swift */; };
 		A1B2C3D41E1F2A3B4C5D0081 /* UserProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0080 /* UserProfile.swift */; };
 		A1B2C3D41E1F2A3B4C5D0083 /* HealthMemoryStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0082 /* HealthMemoryStore.swift */; };
-		A1B2C3D41E1F2A3B4C5D009B /* HealthScoreStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D009A /* HealthScoreStore.swift */; };
 		A1B2C3D41E1F2A3B4C5D0085 /* ProfileSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0084 /* ProfileSetupView.swift */; };
 		A1B2C3D41E1F2A3B4C5D0087 /* CustomHealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0086 /* CustomHealthStore.swift */; };
 		A1B2C3D41E1F2A3B4C5D0089 /* MetricDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0088 /* MetricDetailView.swift */; };
@@ -30,6 +29,7 @@
 		A1B2C3D41E1F2A3B4C5D0095 /* DailyChatStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0094 /* DailyChatStore.swift */; };
 		A1B2C3D41E1F2A3B4C5D0097 /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0096 /* AppSettings.swift */; };
 		A1B2C3D41E1F2A3B4C5D0099 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D0098 /* SettingsView.swift */; };
+		A1B2C3D41E1F2A3B4C5D009B /* HealthScoreStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D009A /* HealthScoreStore.swift */; };
 		A1B2C3D41E1F2A3B4C5D009D /* HealthScoreHistoryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D009C /* HealthScoreHistoryView.swift */; };
 		A1B2C3D41E1F2A3B4C5D009F /* AIPersonality.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D009E /* AIPersonality.swift */; };
 		A1B2C3D41E1F2A3B4C5D00A1 /* QuickLogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D41E1F2A3B4C5D00A0 /* QuickLogStore.swift */; };
@@ -52,7 +52,6 @@
 		A1B2C3D41E1F2A3B4C5D0075 /* PhotoAnalysisView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoAnalysisView.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0080 /* UserProfile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UserProfile.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0082 /* HealthMemoryStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthMemoryStore.swift; sourceTree = "<group>"; };
-		A1B2C3D41E1F2A3B4C5D009A /* HealthScoreStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthScoreStore.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0084 /* ProfileSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileSetupView.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0086 /* CustomHealthStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomHealthStore.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0088 /* MetricDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetricDetailView.swift; sourceTree = "<group>"; };
@@ -61,6 +60,7 @@
 		A1B2C3D41E1F2A3B4C5D0094 /* DailyChatStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChatStore.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0096 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D0098 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		A1B2C3D41E1F2A3B4C5D009A /* HealthScoreStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthScoreStore.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D009C /* HealthScoreHistoryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthScoreHistoryView.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D009E /* AIPersonality.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AIPersonality.swift; sourceTree = "<group>"; };
 		A1B2C3D41E1F2A3B4C5D00A0 /* QuickLogStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLogStore.swift; sourceTree = "<group>"; };
@@ -273,7 +273,7 @@
 				CODE_SIGN_ENTITLEMENTS = OnlyYou/OnlyYou.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				
+				DEVELOPMENT_TEAM = 2FG6WXWHLV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OnlyYou/Info.plist;
@@ -283,7 +283,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.OnlyYou;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leehomyc.OnlyYou;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -301,7 +301,7 @@
 				CODE_SIGN_ENTITLEMENTS = OnlyYou/OnlyYou.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				
+				DEVELOPMENT_TEAM = 2FG6WXWHLV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = OnlyYou/Info.plist;
@@ -311,7 +311,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.example.OnlyYou;
+				PRODUCT_BUNDLE_IDENTIFIER = com.leehomyc.OnlyYou;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";

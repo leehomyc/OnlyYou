@@ -4,6 +4,20 @@ OnlyYou is a SwiftUI iPhone app for health tracking, AI-assisted analysis, and c
 
 This repository is source-available for noncommercial use. See [LICENSE](LICENSE).
 
+## Key Features
+
+- AI-powered **nutrition analysis** from text or food photos
+- Automatic **sleep tracking** and detailed stage breakdowns
+- **Personalized real-time reminders** and context-aware guidance
+- **Daily rating and trend** views for tracking your long-term progress
+- Always-on **emotional support** through natural wellness chat with selectable virtual humans and tailored conversation tones
+- **Record and track everything**: from meals, moods, and daily routines to medical records, health reports, and nutritional supplements. The AI gathers context and knows you better the more you chat
+- **All-in-one health dashboard** with collapsible sections combining HealthKit metrics and all your deeply personal logged data
+- AI health report with iterative follow-up chat
+- Nested daily logging for meals, foods, and supplements, featuring **AI-analyzed nutrition** and ingredients
+- Quick Log shortcuts for repeated items
+- Gemini, OpenAI, and Anthropic model support
+
 ## What OnlyYou Does
 
 - Dashboard
@@ -22,18 +36,6 @@ This repository is source-available for noncommercial use. See [LICENSE](LICENSE
   - Supports English and Simplified Chinese.
   - Supports different AI avatars, conversation tones, themes, and AI providers.
   - Persists user profile details and durable context for future chats.
-
-## Key Features
-
-- HealthKit-backed dashboard with collapsible sections
-- AI-generated daily tips and reminders
-- AI health report with follow-up chat
-- Conversational Scan & Log with image support
-- Nested daily logging for meals, foods, supplements, and nutrients
-- Quick Log shortcuts for repeated items
-- Trend and score history views
-- User profile, persistent AI memory, and customizable AI tone
-- Gemini, OpenAI, and Anthropic model support
 
 ## Screenshots
 

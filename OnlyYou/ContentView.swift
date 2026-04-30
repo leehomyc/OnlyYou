@@ -1,3 +1,4 @@
+import Charts
 import SwiftUI
 
 // MARK: - Metric navigation wrapper
@@ -1099,6 +1100,13 @@ private struct MetricCardView: View {
     }
 
     private var localizedSubtitle: String {
+        // Show relative time for "Latest" metrics when we have a timestamp
+        if metric.subtitle == "Latest", let date = metric.lastUpdated {
+            let formatter = RelativeDateTimeFormatter()
+            formatter.unitsStyle = .abbreviated
+            if isZh { formatter.locale = Locale(identifier: "zh-Hans") }
+            return formatter.localizedString(for: date, relativeTo: Date())
+        }
         guard isZh else { return metric.subtitle }
         switch metric.subtitle {
         case "Today":       return "今日"
@@ -1169,7 +1177,27 @@ private struct MetricCardView: View {
                     .foregroundStyle(.tertiary)
             }
 
-            Spacer(minLength: 10)
+            // Sparkline: hourly data for today
+            if metric.intradayPoints.count >= 2 {
+                let sparkColor = s == .unknown ? accentColor : s.iconFg(accent: accentColor)
+                Chart(metric.intradayPoints, id: \.date) { point in
+                    AreaMark(x: .value("Time", point.date), y: .value("Val", point.value))
+                        .foregroundStyle(LinearGradient(colors: [sparkColor.opacity(0.3), sparkColor.opacity(0.05)],
+                                                        startPoint: .top, endPoint: .bottom))
+                        .interpolationMethod(.catmullRom)
+                    LineMark(x: .value("Time", point.date), y: .value("Val", point.value))
+                        .foregroundStyle(sparkColor)
+                        .lineStyle(StrokeStyle(lineWidth: 1.5))
+                        .interpolationMethod(.catmullRom)
+                }
+                .chartXAxis(.hidden)
+                .chartYAxis(.hidden)
+                .chartXScale(domain: Calendar.current.startOfDay(for: Date())...Date())
+                .frame(height: 32)
+                .padding(.top, 6)
+            }
+
+            Spacer(minLength: metric.intradayPoints.count >= 2 ? 4 : 10)
 
             // Bottom: status pill
             if let range = effectiveRange {

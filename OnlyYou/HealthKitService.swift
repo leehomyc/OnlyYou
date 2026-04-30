@@ -72,23 +72,27 @@ final class HealthKitService {
         async let swimDist  = sumToday(.distanceSwimming,        unit: .meter())
         async let swimStr   = sumToday(.swimmingStrokeCount,     unit: .count())
         async let physEff   = latestQ(.physicalEffort,           unit: metUnit)
+        // Hourly intraday data for sparklines
+        async let stepsHourly   = hourlyTodaySums(.stepCount,          unit: .count())
+        async let activeEHourly = hourlyTodaySums(.activeEnergyBurned, unit: .kilocalorie())
+        async let exerciseHourly = hourlyTodaySums(.appleExerciseTime, unit: .minute())
 
-        let (s, wd, ae, be, ex, st, fl, cd, sd, ss, pe) =
-            try await (steps, walkDist, activeE, basalE, exercise, standT, flights, cycleDist, swimDist, swimStr, physEff)
+        let (s, wd, ae, be, ex, st, fl, cd, sd, ss, pe, sH, aeH, exH) =
+            try await (steps, walkDist, activeE, basalE, exercise, standT, flights, cycleDist, swimDist, swimStr, physEff, stepsHourly, activeEHourly, exerciseHourly)
 
         var metrics: [HealthMetric] = [
-            metric("steps",        "Steps",             fmtInt(s),                       "Today",  "figure.walk"),
+            metric("steps",        "Steps",             fmtInt(s),                       "Today",  "figure.walk",        intradayPoints: sH),
             metric("walk-dist",    "Walk Distance",     "\(fmt(wd, d: 2)) km",           "Today",  "figure.walk.motion"),
-            metric("active-e",     "Active Energy",     "\(fmtInt(ae)) kcal",            "Today",  "flame.fill"),
+            metric("active-e",     "Active Energy",     "\(fmtInt(ae)) kcal",            "Today",  "flame.fill",         intradayPoints: aeH),
             metric("basal-e",      "Resting Energy",    "\(fmtInt(be)) kcal",            "Today",  "bolt.heart.fill"),
-            metric("exercise",     "Exercise",          "\(fmtInt(ex)) min",             "Today",  "figure.run"),
+            metric("exercise",     "Exercise",          "\(fmtInt(ex)) min",             "Today",  "figure.run",         intradayPoints: exH),
             metric("stand",        "Stand Time",        "\(fmtInt(st)) min",             "Today",  "figure.stand"),
             metric("flights",      "Flights Climbed",   fmtInt(fl),                      "Today",  "stairs"),
             metric("cycle-dist",   "Cycling",           "\(fmt(cd, d: 2)) km",           "Today",  "bicycle"),
         ]
         if sd > 0 { metrics.append(metric("swim-dist",    "Swim Distance",   "\(fmtInt(sd)) m",      "Today", "figure.pool.swim")) }
         if ss > 0 { metrics.append(metric("swim-strokes", "Swim Strokes",    fmtInt(ss),             "Today", "figure.pool.swim")) }
-        if let pe { metrics.append(metric("physical-effort", "Physical Effort", "\(fmt(pe, d: 1)) METs", "Latest", "bolt.fill")) }
+        if let pe { metrics.append(metric("physical-effort", "Physical Effort", "\(fmt(pe.value, d: 1)) METs", "Latest", "bolt.fill", lastUpdated: pe.date)) }
 
         // Time in daylight (iOS 17.2+)
         if #available(iOS 17.2, *) {
@@ -121,19 +125,19 @@ final class HealthKitService {
             try await (walkSpeed, stepLen, walkAsym, doubleSup, stairUp, stairDn, steady, sixMinWalk, runSpd, runPwr, runStride, vertOsc, gct)
 
         var metrics: [HealthMetric] = []
-        if let ws { metrics.append(metric("walk-speed",  "Walking Speed",        "\(fmt(ws * 3.6, d: 2)) km/h", "Latest", "figure.walk")) }
-        if let sl { metrics.append(metric("step-len",    "Step Length",          "\(fmt(sl, d: 1)) cm",          "Latest", "ruler.fill")) }
-        if let wa { metrics.append(metric("walk-asym",   "Walk Asymmetry",       "\(fmt(wa * 100, d: 1))%",      "Latest", "waveform.path")) }
-        if let ds { metrics.append(metric("double-sup",  "Double Support",       "\(fmt(ds * 100, d: 1))%",      "Latest", "figure.walk.motion")) }
-        if let su { metrics.append(metric("stair-up",    "Stair Ascent",         "\(fmt(su, d: 2)) m/s",         "Latest", "arrow.up.stairs")) }
-        if let sd { metrics.append(metric("stair-dn",    "Stair Descent",        "\(fmt(sd, d: 2)) m/s",         "Latest", "arrow.down.stairs")) }
-        if let st { metrics.append(metric("walk-steady", "Walk Steadiness",      "\(fmt(st * 100, d: 0))%",      "Latest", "figure.stand")) }
-        if let smw { metrics.append(metric("6mwt",       "6-Min Walk Test",      "\(fmtInt(smw)) m",             "Latest", "figure.walk.arrival")) }
-        if let rs { metrics.append(metric("run-speed",   "Running Speed",        "\(fmt(rs * 3.6, d: 2)) km/h",  "Latest", "figure.run")) }
-        if let rp { metrics.append(metric("run-power",   "Running Power",        "\(fmtInt(rp)) W",              "Latest", "bolt.fill")) }
-        if let rstr { metrics.append(metric("run-stride","Running Stride",       "\(fmt(rstr, d: 2)) m",         "Latest", "figure.run")) }
-        if let vo { metrics.append(metric("vert-osc",    "Vertical Oscillation", "\(fmt(vo, d: 1)) cm",          "Latest", "arrow.up.arrow.down")) }
-        if let g  { metrics.append(metric("gct",         "Ground Contact",       "\(fmtInt(g)) ms",              "Latest", "waveform")) }
+        if let ws { metrics.append(metric("walk-speed",  "Walking Speed",        "\(fmt(ws.value * 3.6, d: 2)) km/h", "Latest", "figure.walk",        lastUpdated: ws.date)) }
+        if let sl { metrics.append(metric("step-len",    "Step Length",          "\(fmt(sl.value, d: 1)) cm",          "Latest", "ruler.fill",         lastUpdated: sl.date)) }
+        if let wa { metrics.append(metric("walk-asym",   "Walk Asymmetry",       "\(fmt(wa.value * 100, d: 1))%",      "Latest", "waveform.path",      lastUpdated: wa.date)) }
+        if let ds { metrics.append(metric("double-sup",  "Double Support",       "\(fmt(ds.value * 100, d: 1))%",      "Latest", "figure.walk.motion", lastUpdated: ds.date)) }
+        if let su { metrics.append(metric("stair-up",    "Stair Ascent",         "\(fmt(su.value, d: 2)) m/s",         "Latest", "arrow.up.stairs",    lastUpdated: su.date)) }
+        if let sd { metrics.append(metric("stair-dn",    "Stair Descent",        "\(fmt(sd.value, d: 2)) m/s",         "Latest", "arrow.down.stairs",  lastUpdated: sd.date)) }
+        if let st { metrics.append(metric("walk-steady", "Walk Steadiness",      "\(fmt(st.value * 100, d: 0))%",      "Latest", "figure.stand",       lastUpdated: st.date)) }
+        if let smw { metrics.append(metric("6mwt",       "6-Min Walk Test",      "\(fmtInt(smw.value)) m",             "Latest", "figure.walk.arrival",lastUpdated: smw.date)) }
+        if let rs { metrics.append(metric("run-speed",   "Running Speed",        "\(fmt(rs.value * 3.6, d: 2)) km/h",  "Latest", "figure.run",         lastUpdated: rs.date)) }
+        if let rp { metrics.append(metric("run-power",   "Running Power",        "\(fmtInt(rp.value)) W",              "Latest", "bolt.fill",          lastUpdated: rp.date)) }
+        if let rstr { metrics.append(metric("run-stride","Running Stride",       "\(fmt(rstr.value, d: 2)) m",         "Latest", "figure.run",         lastUpdated: rstr.date)) }
+        if let vo { metrics.append(metric("vert-osc",    "Vertical Oscillation", "\(fmt(vo.value, d: 1)) cm",          "Latest", "arrow.up.arrow.down",lastUpdated: vo.date)) }
+        if let g  { metrics.append(metric("gct",         "Ground Contact",       "\(fmtInt(g.value)) ms",              "Latest", "waveform",           lastUpdated: g.date)) }
 
         return HealthSection(id: "mobility", title: "Mobility & Running", systemImage: "figure.run", metrics: metrics)
     }
@@ -159,31 +163,34 @@ final class HealthKitService {
         async let temp    = latestQ(.bodyTemperature,              unit: .degreeCelsius())
         async let wristT   = latestQ(.appleSleepingWristTemperature, unit: .degreeCelsius())
         async let wristAvg = sevenDayAvg(.appleSleepingWristTemperature, unit: .degreeCelsius())
+        // Hourly heart rate for sparkline
+        async let hrHourly = hourlyTodayAvg(.heartRate, unit: bpm)
 
-        let (h, r, w, hv, v, cr, o, rs, sys, dia, t, wt, wa) =
-            try await (hr, rhr, whr, hrv, vo2, cardRec, spo2, resp, sysBP, diaBP, temp, wristT, wristAvg)
+        let (h, r, w, hv, v, cr, o, rs, sys, dia, t, wt, wa, hrH) =
+            try await (hr, rhr, whr, hrv, vo2, cardRec, spo2, resp, sysBP, diaBP, temp, wristT, wristAvg, hrHourly)
 
         var metrics: [HealthMetric] = [
-            metric("hr",       "Heart Rate",       fmtOpt(h,   suffix: " bpm",       d: 0), "Latest", "heart.fill"),
-            metric("rhr",      "Resting HR",       fmtOpt(r,   suffix: " bpm",       d: 0), "Latest", "waveform.path.ecg"),
-            metric("whr",      "Walking Avg HR",   fmtOpt(w,   suffix: " bpm",       d: 0), "Latest", "figure.walk.motion"),
-            metric("hrv",      "HRV",              fmtOpt(hv,  suffix: " ms",        d: 0), "Latest", "waveform.path.ecg.rectangle"),
-            metric("vo2",      "Cardio Fitness",   fmtOpt(v,   suffix: " mL/kg·min", d: 1), "VO₂ Max", "lungs.fill"),
-            metric("spo2",     "Blood Oxygen",     fmtPct(o),                                "Latest", "drop.fill"),
-            metric("resp",     "Respiratory Rate", fmtOpt(rs,  suffix: " /min",      d: 0), "Latest", "lungs"),
-            metric("sys-bp",   "Systolic BP",      fmtOpt(sys, suffix: " mmHg",      d: 0), "Latest", "arrow.up.heart.fill"),
-            metric("dia-bp",   "Diastolic BP",     fmtOpt(dia, suffix: " mmHg",      d: 0), "Latest", "arrow.down.heart.fill"),
-            metric("temp",     "Body Temp",        fmtOpt(t,   suffix: " °C",        d: 1), "Latest", "thermometer.medium"),
+            metric("hr",       "Heart Rate",       fmtOpt(h?.value,   suffix: " bpm",       d: 0), "Latest", "heart.fill",                    lastUpdated: h?.date, intradayPoints: hrH),
+            metric("rhr",      "Resting HR",       fmtOpt(r?.value,   suffix: " bpm",       d: 0), "Latest", "waveform.path.ecg",             lastUpdated: r?.date),
+            metric("whr",      "Walking Avg HR",   fmtOpt(w?.value,   suffix: " bpm",       d: 0), "Latest", "figure.walk.motion",            lastUpdated: w?.date),
+            metric("hrv",      "HRV",              fmtOpt(hv?.value,  suffix: " ms",        d: 0), "Latest", "waveform.path.ecg.rectangle",   lastUpdated: hv?.date),
+            metric("vo2",      "Cardio Fitness",   fmtOpt(v?.value,   suffix: " mL/kg·min", d: 1), "VO₂ Max", "lungs.fill",                   lastUpdated: v?.date),
+            metric("spo2",     "Blood Oxygen",     fmtPct(o?.value),                                "Latest", "drop.fill",                     lastUpdated: o?.date),
+            metric("resp",     "Respiratory Rate", fmtOpt(rs?.value,  suffix: " /min",      d: 0), "Latest", "lungs",                         lastUpdated: rs?.date),
+            metric("sys-bp",   "Systolic BP",      fmtOpt(sys?.value, suffix: " mmHg",      d: 0), "Latest", "arrow.up.heart.fill",           lastUpdated: sys?.date),
+            metric("dia-bp",   "Diastolic BP",     fmtOpt(dia?.value, suffix: " mmHg",      d: 0), "Latest", "arrow.down.heart.fill",         lastUpdated: dia?.date),
+            metric("temp",     "Body Temp",        fmtOpt(t?.value,   suffix: " °C",        d: 1), "Latest", "thermometer.medium",            lastUpdated: t?.date),
         ]
-        if let cr { metrics.append(metric("cardio-rec",  "Cardio Recovery", "\(fmtInt(cr)) bpm", "Latest", "heart.circle.fill")) }
+        if let cr { metrics.append(metric("cardio-rec",  "Cardio Recovery", "\(fmtInt(cr.value)) bpm", "Latest", "heart.circle.fill", lastUpdated: cr.date)) }
         // Wrist temp: HealthKit stores the absolute °C reading; compute deviation from 7-day baseline.
         // Guard: abs(delta) <= 3 keeps only physiologically plausible deviations.
         if let wt {
+            let wtVal = wt.value
             let delta: Double?
-            if abs(wt) <= 3.0 {
-                delta = wt          // rare case: already stored as a signed deviation
+            if abs(wtVal) <= 3.0 {
+                delta = wtVal       // rare case: already stored as a signed deviation
             } else if let wa, wa > 30 {
-                delta = wt - wa     // normal case: absolute temp → subtract 7-day average
+                delta = wtVal - wa  // normal case: absolute temp → subtract 7-day average
             } else {
                 delta = nil
             }
@@ -208,11 +215,11 @@ final class HealthKitService {
         let (m, h, b, f, l) = try await (mass, height, bmi, fat, lean)
 
         return HealthSection(id: "body", title: "Body Measurements", systemImage: "figure.arms.open", metrics: [
-            metric("weight", "Weight",    fmtOpt(m, suffix: " kg", d: 1), "Latest", "scalemass.fill"),
-            metric("height", "Height",   fmtOpt(h, suffix: " cm", d: 0), "Latest", "ruler.fill"),
-            metric("bmi",    "BMI",      fmtOpt(b, suffix: "",    d: 1), "Latest", "chart.bar.fill"),
-            metric("fat",    "Body Fat", fmtPct(f),                       "Latest", "percent"),
-            metric("lean",   "Lean Mass", fmtOpt(l, suffix: " kg", d: 1),"Latest", "dumbbell.fill"),
+            metric("weight", "Weight",    fmtOpt(m?.value, suffix: " kg", d: 1), "Latest", "scalemass.fill", lastUpdated: m?.date),
+            metric("height", "Height",   fmtOpt(h?.value, suffix: " cm", d: 0), "Latest", "ruler.fill",     lastUpdated: h?.date),
+            metric("bmi",    "BMI",      fmtOpt(b?.value, suffix: "",    d: 1), "Latest", "chart.bar.fill",  lastUpdated: b?.date),
+            metric("fat",    "Body Fat", fmtPct(f?.value),                       "Latest", "percent",         lastUpdated: f?.date),
+            metric("lean",   "Lean Mass", fmtOpt(l?.value, suffix: " kg", d: 1),"Latest", "dumbbell.fill",   lastUpdated: l?.date),
         ])
     }
 
@@ -544,7 +551,7 @@ final class HealthKitService {
         }
     }
 
-    private func latestQ(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async throws -> Double? {
+    private func latestQ(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async throws -> (value: Double, date: Date)? {
         guard let type = HKObjectType.quantityType(forIdentifier: id) else { return nil }
         let sort = NSSortDescriptor(key: HKSampleSortIdentifierEndDate, ascending: false)
         return try await withCheckedThrowingContinuation { cont in
@@ -554,7 +561,8 @@ final class HealthKitService {
                     if ns.domain == HKErrorDomain && ns.code == HKError.Code.errorNoData.rawValue { cont.resume(returning: nil); return }
                     cont.resume(throwing: err); return
                 }
-                cont.resume(returning: (samples?.first as? HKQuantitySample)?.quantity.doubleValue(for: unit))
+                guard let sample = samples?.first as? HKQuantitySample else { cont.resume(returning: nil); return }
+                cont.resume(returning: (value: sample.quantity.doubleValue(for: unit), date: sample.endDate))
             }
             store.execute(q)
         }
@@ -624,8 +632,8 @@ final class HealthKitService {
 
     // MARK: - Formatters
 
-    private func metric(_ id: String, _ title: String, _ value: String, _ subtitle: String, _ image: String) -> HealthMetric {
-        HealthMetric(id: id, title: title, value: value, subtitle: subtitle, systemImage: image)
+    private func metric(_ id: String, _ title: String, _ value: String, _ subtitle: String, _ image: String, lastUpdated: Date? = nil, intradayPoints: [IntradayPoint] = []) -> HealthMetric {
+        HealthMetric(id: id, title: title, value: value, subtitle: subtitle, systemImage: image, lastUpdated: lastUpdated, intradayPoints: intradayPoints)
     }
 
     private func fmtInt(_ v: Double) -> String {
@@ -655,5 +663,53 @@ final class HealthKitService {
         if h == 0 { return "\(m)m" }
         if m == 0 { return "\(h)h" }
         return "\(h)h \(m)m"
+    }
+
+    // MARK: - Hourly Intraday Queries
+
+    /// Fetches hourly cumulative sums for today (e.g. steps, active energy, exercise).
+    private func hourlyTodaySums(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async -> [IntradayPoint] {
+        guard let type = HKObjectType.quantityType(forIdentifier: id) else { return [] }
+        let start = startOfDay
+        let end   = Date()
+        let interval = DateComponents(hour: 1)
+        let pred  = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        return await withCheckedContinuation { cont in
+            let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: pred, options: .cumulativeSum,
+                                                anchorDate: start, intervalComponents: interval)
+            q.initialResultsHandler = { _, results, _ in
+                var points: [IntradayPoint] = []
+                results?.enumerateStatistics(from: start, to: end) { stats, _ in
+                    if let sum = stats.sumQuantity()?.doubleValue(for: unit), sum > 0 {
+                        points.append(IntradayPoint(date: stats.startDate, value: sum))
+                    }
+                }
+                cont.resume(returning: points)
+            }
+            store.execute(q)
+        }
+    }
+
+    /// Fetches hourly discrete averages for today (e.g. heart rate, SpO₂).
+    private func hourlyTodayAvg(_ id: HKQuantityTypeIdentifier, unit: HKUnit) async -> [IntradayPoint] {
+        guard let type = HKObjectType.quantityType(forIdentifier: id) else { return [] }
+        let start = startOfDay
+        let end   = Date()
+        let interval = DateComponents(hour: 1)
+        let pred  = HKQuery.predicateForSamples(withStart: start, end: end, options: .strictStartDate)
+        return await withCheckedContinuation { cont in
+            let q = HKStatisticsCollectionQuery(quantityType: type, quantitySamplePredicate: pred, options: .discreteAverage,
+                                                anchorDate: start, intervalComponents: interval)
+            q.initialResultsHandler = { _, results, _ in
+                var points: [IntradayPoint] = []
+                results?.enumerateStatistics(from: start, to: end) { stats, _ in
+                    if let avg = stats.averageQuantity()?.doubleValue(for: unit) {
+                        points.append(IntradayPoint(date: stats.startDate, value: avg))
+                    }
+                }
+                cont.resume(returning: points)
+            }
+            store.execute(q)
+        }
     }
 }

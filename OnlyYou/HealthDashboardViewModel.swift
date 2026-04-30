@@ -1,6 +1,11 @@
 import Combine
 import Foundation
 
+struct IntradayPoint: Equatable {
+    let date: Date
+    let value: Double
+}
+
 struct HealthMetric: Identifiable, Equatable {
     let id: String
     let title: String
@@ -10,6 +15,8 @@ struct HealthMetric: Identifiable, Equatable {
     var isEditable: Bool = false
     var customEntryId: UUID? = nil
     var normalRange: String? = nil
+    var lastUpdated: Date? = nil
+    var intradayPoints: [IntradayPoint] = []
 }
 
 struct HealthSection: Identifiable, Equatable {
